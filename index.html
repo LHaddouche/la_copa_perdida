@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Copa perdida</title>
+<meta name="claude:search" content="Escape game d'espagnol niveau A1 vers A2 pour francophone : un trophée de football a disparu d'un musée de Barcelone et il faut le retrouver avant le match du soir. Huit salles dans la ville, chacune fermée par un cadenas à code obtenu en réussissant des épreuves de vocabulaire, conjugaison, compréhension orale, écriture et dialogues à remettre dans l'ordre. Plan de ville façon îlots de l'Eixample en bleu nuit et grenat, chrono, indices payants en points, carnet d'erreurs et sauvegarde en ligne.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un polar de vacances, complice et rythmé : tu es le détective, la ville te parle en espagnol
+   IDEA: le dossier d'enquête posé sur le plan de Barcelone, quadrillé par les îlots à pans coupés de l'Eixample
+   PICTURE: plan SVG bleu nuit, mer, parcours grenat en pointillés, 8 cadenas numérotés ; silhouette de coupe aux grandes anses
+   COLOUR and TYPE: bleu nuit et grenat (couleurs du club), jaune vif en accent ; Archivo 800 + Inter
+   LAYOUT: bandeau plan + chrono/points, puis salle = histoire, rappel, 3 épreuves, cadenas ; épreuve = une question à la fois */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0e1c);--ink:light-dark(#121526,#eef0fa);--mut:light-dark(#5d6278,#a9aec6);
+--blue:light-dark(#0b3a8c,#4f80e6);--gar:light-dark(#a3123f,#e5527f);--yel:#f5c400;--card:light-dark(#f3f5fc,#161a2e);--line:light-dark(#dde2f0,#2b3150);--ok:light-dark(#0f7a52,#46d39a);--night:#0a2260}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+.hero{background:var(--night);color:#fff;padding-bottom:0}
+.htop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,54px);font-weight:800}
+.hero h1 span{color:var(--yel)}
+.hero p{margin:10px 0 0;color:#dbe3ff;font-size:16.5px}
+.map{display:block;width:100%;height:auto;margin-top:18px;border-radius:18px 18px 0 0}
+.map .mk{cursor:pointer}.map .mk.lock{cursor:not-allowed}
+.map .mk:focus-visible circle{stroke:var(--yel);stroke-width:6}
+@media (prefers-reduced-motion:no-preference){.map .pulse{animation:pu 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{from{transform:scale(1);opacity:.8}to{transform:scale(2.2);opacity:0}}}
+.bar{position:sticky;top:0;z-index:5;background:var(--gar);color:#fff}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px max(5vw,16px)}
+.bar b{font:800 20px Archivo;font-variant-numeric:tabular-nums}
+.bar .sp{flex:1}
+.bar button{font:600 14px Inter;color:#fff;background:#ffffff22;border:0;border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+.rc{text-align:left;font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;padding:16px;background:var(--card);border-top:7px solid var(--c);display:flex;flex-direction:column;gap:4px;min-height:150px}
+.rc:hover{box-shadow:0 5px 0 var(--c)}.rc.lock{opacity:.5;cursor:not-allowed;box-shadow:none}
+.rc .n{font:800 14px Archivo;color:var(--c)}.rc h3{font-size:21px}
+.rc .stt{margin-top:auto;font-size:14px;color:var(--mut)}.rc.done .stt{color:var(--ok);font-weight:600}
+.note{font-size:14px;color:var(--mut)}
+.box{background:var(--card);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.box h3{font-size:21px;margin-bottom:8px}
+.story{border-left:6px solid var(--yel)}
+.tip{border-left:6px solid var(--gar)}
+details.box summary{cursor:pointer;font:800 19px Archivo;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}td,th{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.eps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:8px 0 18px}
+.ep{border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.ep.done{border-color:var(--ok)}
+.ep h3{font-size:19px}
+.digit{display:flex;align-items:center;gap:10px;font:800 22px Archivo;color:var(--gar)}
+.lockp{background:var(--night);color:#fff;border-radius:18px;padding:20px;display:grid;gap:12px}
+.lockp h3{font-size:24px}
+.dials{display:flex;gap:10px}
+.dials input{width:64px;height:72px;text-align:center;font:800 36px Archivo;border-radius:12px;border:3px solid var(--yel);background:#0f2f80;color:#fff}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:11px 18px;min-height:46px;cursor:pointer;background:var(--gar);color:#fff}
+.btn.blue{background:var(--blue)}.btn.yel{background:var(--yel);color:#121526}
+.ghost:disabled{opacity:.45;cursor:default}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ghost{font:600 14px Inter,sans-serif;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:8px 14px;min-height:42px;cursor:pointer}
+.lockp .ghost{color:#fff;border-color:#ffffff55}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.say{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:15px;cursor:pointer}
+.say.sm{width:38px;height:38px;font-size:13px}
+.play{max-width:720px;margin:0 auto}
+.prog{display:flex;gap:4px;margin:10px 0 18px}.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--ok)}
+.item{border:2px solid var(--line);border-radius:16px;padding:18px}
+.item.ok{border-color:var(--ok)}.item.ko{border-color:var(--gar)}
+.kind{font:600 13px Inter;color:var(--gar);margin-bottom:6px}
+.q{font-weight:600;font-size:18px;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.opt{font:16px Inter,sans-serif;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;cursor:pointer;background:var(--bg);color:var(--ink)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.opt.bad{border-color:var(--gar);background:color-mix(in srgb,var(--gar) 12%,var(--bg))}
+.opt:disabled{cursor:default;color:var(--ink)}.opt.gone{opacity:.3}
+.txt{width:100%;font:16px Inter,sans-serif;padding:11px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.slot{min-height:52px;border:2px dashed var(--line);border-radius:10px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{font:600 15px Inter,sans-serif;border:2px solid var(--blue);background:transparent;color:var(--ink);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer}
+.lines{display:grid;gap:6px}
+.ln{font:15.5px Inter,sans-serif;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer;background:var(--bg);color:var(--ink)}
+.ln b{color:var(--gar)}
+.oslot{display:grid;gap:6px;min-height:60px;border:2px dashed var(--line);border-radius:10px;padding:6px;margin-bottom:10px;counter-reset:n}
+.oslot .ln{border-color:var(--blue)}.oslot .ln::before{counter-increment:n;content:counter(n) ". ";font-weight:600}
+.fb{margin-top:12px;font-size:15.5px;border-radius:10px;padding:12px 14px;background:var(--card)}
+.fb .h{font:800 18px Archivo;margin-bottom:4px}.fb.ok .h{color:var(--ok)}.fb.ko .h{color:var(--gar)}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--gar);font-weight:600}
+.hintb{margin-top:10px;border-left:4px solid var(--yel);padding:6px 10px;background:color-mix(in srgb,var(--yel) 14%,var(--bg));border-radius:6px}
+.errs{border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.erow:last-child{border:0}
+.sync{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--card);color:var(--mut);margin:12px 0}.sync[data-s=ok]{color:var(--ok)}.sync[data-s=err]{color:var(--gar)}
+.big{font:800 clamp(40px,8vw,64px) Archivo;color:var(--gar)}
+.paused[hidden]{display:none}
+.paused{position:fixed;inset:0;z-index:9;background:var(--night);color:#fff;display:grid;place-items:center;text-align:center;padding:20px}
+textarea.txt{min-height:100px;font-size:13px;margin-top:10px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h2.t{font-size:clamp(28px,5vw,40px);margin:4px 0 12px}
+.cup{width:100%;max-width:260px;justify-self:center}
+@media(max-width:640px){.htop{grid-template-columns:1fr}.cup{max-width:150px;order:-1}.dials input{width:54px;height:62px;font-size:30px}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <div class="htop">
+  <div>
+   <h1>La Copa <span>perdida</span></h1>
+   <p>10 h du matin, musée du Camp Nou : la vitrine de la Ligue des champions est vide. Le match commence ce soir. Huit lieux de Barcelone, huit cadenas, et chaque code ne s’obtient qu’en réussissant des épreuves en espagnol.</p>
+  </div>
+  <svg class="cup" viewBox="0 0 200 200" aria-hidden="true">
+   <defs><linearGradient id="sv" x1="0" x2="1"><stop offset="0" stop-color="#8d9bb8"/><stop offset=".45" stop-color="#f4f7ff"/><stop offset="1" stop-color="#7d8aa8"/></linearGradient></defs>
+   <ellipse cx="100" cy="188" rx="58" ry="8" fill="#00000055"/>
+   <path d="M62 30h76c0 40-8 66-38 78-30-12-38-38-38-78z" fill="url(#sv)"/>
+   <path d="M62 38C22 30 14 70 40 92c10 9 24 10 32 8l2-10c-8 2-18 0-25-7-16-16-10-40 15-35z" fill="url(#sv)"/>
+   <path d="M138 38c40-8 48 32 22 54-10 9-24 10-32 8l-2-10c8 2 18 0 25-7 16-16 10-40-15-35z" fill="url(#sv)"/>
+   <rect x="92" y="106" width="16" height="34" fill="url(#sv)"/>
+   <path d="M70 140h60l8 40H62z" fill="#0b3a8c"/><path d="M70 140h60l2 10H68z" fill="#a3123f"/>
+   <path d="M76 36c2 30 8 50 22 62" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>
+  </svg>
+ </div>
+ <svg class="map" id="map" viewBox="0 0 1000 430" role="img" aria-label="Plan de Barcelone avec les huit lieux de l’enquête"></svg>
+</div></header>
+<div class="bar"><div class="wrap">
+ <span>⏱ <b id="clock">0:00:00</b></span><span>★ <b id="pts">30</b> pts</span><span id="where" class="note" style="color:#fff"></span>
+ <span class="sp"></span>
+ <button id="bMap">Plan</button><button id="bErr">Carnet d’erreurs</button><button id="bPause">Pause</button>
+</div></div>
+<main class="band"><div class="wrap" id="app"></div></main>
+<div class="paused" id="pause" hidden><div><h2 style="font-size:40px">Pausa</h2><p>Le chrono est arrêté.</p><button class="btn yel" id="bResume">Reprendre l’enquête</button></div></div>
+
+<script>
+{
+/* ================= CONTENU ================= */
+const C=(q,o,a,x)=>({t:'c',q,o,a,x}), F=(q,a,x)=>({t:'f',q,a:[].concat(a),x}), Li=(au,q,o,a,x)=>({t:'l',au,q,o,a,x}),
+ D=(au,x)=>({t:'d',au,x}), O=(q,ls,x)=>({t:'o',q,ls,x}), B=(q,s,x,dis)=>({t:'b',q,s,x,dis:dis||[]}), W=(q,a,x)=>({t:'w',q,a:[].concat(a),x});
+
+const ROOMS=[
+{id:'museo',name:'Museo del Camp Nou',c:'#0b3a8c',xy:[170,170],code:'472',audioDigits:false,
+ story:`<p><b>10 h 00.</b> Jordi, le gardien du musée, est blanc comme un linge : la vitrine du trophée est vide. Avant de t’aider, il veut savoir qui tu es. Présente-toi, comprends sa description de la coupe… et celle de l’homme qu’il a vu sur les caméras.</p>`,
+ rappel:`<p><b>SER</b> = ce qu’on est (identité, nationalité, métier, caractère) · <b>TENER</b> = avoir, et aussi <b>l’âge</b> · <b>ESTAR</b> = où on est, comment on va · <b>HAY</b> = il y a (ne change jamais).</p>
+ <div class="scroll"><table><tr><th></th><th>ser</th><th>tener</th><th>estar</th></tr>
+ <tr><td>yo</td><td>soy</td><td>tengo</td><td>estoy</td></tr><tr><td>tú</td><td>eres</td><td>tienes</td><td>estás</td></tr><tr><td>él / ella / usted</td><td>es</td><td>tiene</td><td>está</td></tr>
+ <tr><td>nosotros</td><td>somos</td><td>tenemos</td><td>estamos</td></tr><tr><td>vosotros</td><td>sois</td><td>tenéis</td><td>estáis</td></tr><tr><td>ellos / ustedes</td><td>son</td><td>tienen</td><td>están</td></tr></table></div>
+ <p>⚠️ Piège n°1 des Français : « j’ai 40 ans » = <b>tengo</b> cuarenta años, jamais « soy 40 años ».</p>`,
+ eps:[
+ {name:'Les présentations',digit:'cuatro',items:[
+  C('Comment dit-on « J’ai 40 ans » ?',['Soy 40 años','Tengo 40 años','Estoy 40 años','Hay 40 años'],1,'L’âge se dit avec TENER : <b>tengo</b> cuarenta años.'),
+  F('Me ___ Lionel. (llamarse)','llamo','<b>Me llamo</b> = je m’appelle.'),
+  F('Yo ___ francés. (ser)','soy','La nationalité se dit avec SER : <b>soy</b> francés.'),
+  F('El guardia ___ 52 años. (tener)','tiene','Il a 52 ans = <b>tiene</b> 52 años.'),
+  C('Nosotros ___ detectives.',['somos','estamos','tenemos','son'],0,'Un métier, une identité : SER. Nosotros → <b>somos</b>.'),
+  W('Écris en espagnol : « Je suis français et j’ai quarante ans. »',['Soy francés y tengo cuarenta años','Soy francés y tengo 40 años'],'<b>Soy</b> (identité) + <b>tengo</b> (âge).'),
+  Li('Me llamo Jordi. Soy el guardia del museo. Tengo cincuenta y dos años.','Quel âge a Jordi ?',['25 ans','42 ans','52 ans','62 ans'],2,'« Tengo <b>cincuenta y dos</b> años » = j’ai 52 ans. Cincuenta = 50.')]},
+ {name:'La vitrine vide',digit:'siete',items:[
+  Li('La copa es muy grande y de color plata. Tiene dos asas enormes.','De quelle couleur est la coupe ?',['dorée','argentée','rouge','bleue'],1,'<b>Plata</b> = argent. <b>Asas</b> = anses. C’est pour ses grandes anses qu’on la surnomme « la Orejona » (la grande oreille).'),
+  C('« Dans la vitrine, il y a une photo. »',['En la vitrina hay una foto','En la vitrina está una foto','En la vitrina es una foto','En la vitrina tiene una foto'],0,'Il y a = <b>hay</b>, toujours la même forme.'),
+  F('¿Dónde ___ la copa? (estar)','está','Où se trouve… = ESTAR : ¿dónde <b>está</b>…?'),
+  C('Hay ___ camisetas en la sala.',['el','muchas','la','las'],1,'Après <b>hay</b>, pas d’article défini (el, la, las) : hay <b>muchas</b> camisetas, hay una camiseta.'),
+  D('La vitrina está vacía.','<b>Vacía</b> = vide. Accent sur le í.'),
+  C('« El guardia », c’est…',['le gardien (sécurité)','le joueur','l’entraîneur','le supporter'],0,'Le joueur = el jugador, l’entraîneur = el entrenador, le supporter = el aficionado.'),
+  B('Remets dans l’ordre : « Il n’y a pas de coupe dans la vitrine. »','No hay copa en la vitrina.','Négation : <b>no</b> juste avant le verbe.',['está'])]},
+ {name:'Le témoignage de Jordi',digit:'dos',items:[
+  Li('En la cámara hay un hombre. Es alto, tiene el pelo corto y lleva una gorra roja y gafas de sol.','Qu’est-ce que l’homme porte sur la tête ?',['un chapeau noir','une casquette rouge','un bonnet bleu','rien'],1,'<b>Lleva una gorra roja</b> = il porte une casquette rouge. Gafas de sol = lunettes de soleil.'),
+  Li('En la cámara hay un hombre. Es alto, tiene el pelo corto y lleva una gorra roja y gafas de sol.','Comment est-il physiquement ?',['petit','grand','gros','âgé'],1,'<b>Alto</b> = grand. Petit = bajo.'),
+  C('« Il a les cheveux courts. »',['Es el pelo corto','Tiene el pelo corto','Está el pelo corto','Hay el pelo corto'],1,'On <b>a</b> les cheveux courts : TENER.'),
+  O('Remets la conversation dans l’ordre.',[['Tú','Hola, ¿usted es el guardia?'],['Jordi','Sí, me llamo Jordi. ¿Y usted?'],['Tú','Soy Lionel, detective. ¿Qué pasa aquí?'],['Jordi','¡La copa no está en la vitrina!'],['Tú','¿Hay cámaras en el museo?'],['Jordi','Sí, hay tres cámaras.']],'On se salue, on se présente, puis on pose les questions.'),
+  F('Ella ___ los ojos azules. (tener)','tiene','Les yeux bleus, on les <b>a</b> : tiene.'),
+  W('Écris : « L’homme est grand et il porte une casquette rouge. »',['El hombre es alto y lleva una gorra roja'],'<b>Es alto</b> (description) + <b>lleva</b> (porter un vêtement).')]}
+ ],
+ next:'Sur la vidéo, l’homme à la casquette rouge sort du stade et part vers <b>La Rambla</b>.'},
+
+{id:'rambla',name:'La Rambla',c:'#a3123f',xy:[505,300],code:'915',audioDigits:false,
+ story:`<p><b>11 h 15.</b> La Rambla est pleine de monde. Une statue humaine et un vendeur de journaux ont peut-être vu passer la casquette rouge. Il va falloir parler au présent… et demander ton chemin.</p>`,
+ rappel:`<p>Le présent des verbes réguliers : on enlève -ar, -er, -ir et on ajoute la terminaison.</p>
+ <div class="scroll"><table><tr><th></th><th>hablar</th><th>comer</th><th>vivir</th></tr>
+ <tr><td>yo</td><td>hablo</td><td>como</td><td>vivo</td></tr><tr><td>tú</td><td>hablas</td><td>comes</td><td>vives</td></tr><tr><td>él / ella</td><td>habla</td><td>come</td><td>vive</td></tr>
+ <tr><td>nosotros</td><td>hablamos</td><td>comemos</td><td>vivimos</td></tr><tr><td>vosotros</td><td>habláis</td><td>coméis</td><td>vivís</td></tr><tr><td>ellos</td><td>hablan</td><td>comen</td><td>viven</td></tr></table></div>
+ <p>⚠️ Nous habitons = <b>vivimos</b> (avec i), pas « vivemos ». Directions : a la derecha (à droite), a la izquierda (à gauche), todo recto (tout droit), al lado de (à côté de), enfrente de (en face de), cerca / lejos (près / loin). De + el = <b>del</b>.</p>`,
+ eps:[
+ {name:'La statue humaine parle',digit:'nueve',items:[
+  F('Nosotros ___ en Francia. (vivir)','vivimos','Vivir → nosotros <b>vivimos</b> (et pas vivemos).'),
+  F('La estatua no ___. (hablar)','habla','Ella → <b>habla</b>.'),
+  F('¿Tú ___ español? (hablar)','hablas','Tú → terminaison <b>-as</b> : hablas.'),
+  F('Ellos ___ en la terraza. (comer)','comen','Ellos + -er → <b>comen</b>.'),
+  C('« Vous habitez ici ? » (vosotros)',['¿Vivís aquí?','¿Vivimos aquí?','¿Viven aquí?','¿Vivés aquí?'],0,'Vosotros + -ir → <b>vivís</b>.'),
+  Li('Vivo en Barcelona. Trabajo aquí todos los días, de diez a seis.','Quand la statue travaille-t-elle ?',['seulement le week-end','tous les jours, de 10 h à 18 h','le matin seulement','de 6 h à 10 h'],1,'<b>Todos los días</b> = tous les jours. <b>De diez a seis</b> = de 10 h à 6 h (du soir).'),
+  W('Écris : « Nous habitons à Nancy et nous parlons français. »',['Vivimos en Nancy y hablamos francés'],'<b>Vivimos</b> en Nancy (en espagnol : <b>en</b> + ville) y <b>hablamos</b> francés.')]},
+ {name:'Demander son chemin',digit:'uno',items:[
+  C('« À gauche », c’est…',['a la derecha','a la izquierda','todo recto','enfrente'],1,'Izquierda = gauche, derecha = droite.'),
+  C('« Tout droit », c’est…',['todo derecho','todo recto','a la recta','siempre derecha'],1,'<b>Todo recto</b> = tout droit (en Espagne).'),
+  Li('Sigue todo recto y gira a la derecha. El mercado está a la izquierda.','Où est le marché, à la fin ?',['à droite','à gauche','tout droit','derrière toi'],1,'Tu vas tout droit, tu tournes à droite, puis le marché est <b>a la izquierda</b> (à gauche).'),
+  O('Remets le dialogue dans l’ordre.',[['Tú','Perdone, ¿dónde está el mercado de la Boqueria?'],['Señora','Está muy cerca. Siga todo recto.'],['Tú','¿Y después?'],['Señora','Después está a la derecha, al lado de un bar.'],['Tú','Muchas gracias.'],['Señora','De nada. ¡Adiós!']],'Question → indications → remerciements. « Siga » = continuez (forme polie).'),
+  D('El mercado está a la derecha.','Derecha = droite.'),
+  C('« Est-ce qu’il y a une pharmacie près d’ici ? »',['¿Hay una farmacia cerca de aquí?','¿Está una farmacia cerca de aquí?','¿Es una farmacia cerca?','¿Tiene una farmacia cerca?'],0,'Chercher quelque chose (un, une) = <b>hay</b>. Situer quelque chose de précis (el, la) = <b>está</b>.'),
+  B('Remets dans l’ordre : « Le kiosque est à côté du métro. »','El kiosco está al lado del metro.','<b>Al lado de</b> + el = al lado <b>del</b>.',['hay'])]},
+ {name:'Le vendeur de journaux',digit:'cinco',items:[
+  C('« ¿Dónde? » veut dire…',['Quand ?','Où ?','Qui ?','Combien ?'],1,'¿Dónde? = où. ¿Cuándo? = quand. ¿Quién? = qui. ¿Cuánto? = combien.'),
+  C('« ¿Cuándo? » veut dire…',['Quand ?','Où ?','Comment ?','Pourquoi ?'],0,'¿Cómo? = comment. ¿Por qué? = pourquoi.'),
+  Li('Un hombre con una gorra roja compra un periódico y una botella de agua. Paga con un billete de diez euros.','Qu’achète l’homme ?',['un journal et une bouteille d’eau','un café','un plan de Barcelone','un ticket de métro'],0,'<b>Periódico</b> = journal. <b>Botella de agua</b> = bouteille d’eau.'),
+  Li('Un hombre con una gorra roja compra un periódico y una botella de agua. Paga con un billete de diez euros.','Avec quoi paie-t-il ?',['une carte','un billet de 10 €','un billet de 20 €','des pièces'],1,'<b>Billete de diez euros</b> = billet de 10 €.'),
+  F('¿___ cuesta el periódico? (combien)','cuánto','<b>¿Cuánto cuesta?</b> = combien ça coûte ? Accent sur le á dans les questions.'),
+  F('El hombre ___ un periódico. (comprar)','compra','Él → <b>compra</b>.'),
+  W('Écris : « Où est l’homme à la casquette rouge ? »',['¿Dónde está el hombre de la gorra roja?','¿Dónde está el hombre con la gorra roja?'],'Localiser une personne précise : <b>¿dónde está…?</b> En espagnol, le point d’interrogation s’ouvre aussi au début : ¿…?')]}
+ ],
+ next:'Le vendeur te glisse : « Ha ido al mercado de <b>la Boqueria</b>. » Il est allé au marché.'},
+
+{id:'boqueria',name:'La Boqueria',c:'#d98a00',xy:[455,240],code:'386',audioDigits:false,
+ story:`<p><b>12 h 30.</b> Le marché de la Boqueria déborde de fruits, de jambon et de poisson. La marchande de fruits a servi un homme à la casquette rouge. Pour qu’elle te parle, il faut acheter… et comprendre les prix.</p>`,
+ rappel:`<p><b>QUERER</b> (vouloir) change son e en <b>ie</b>, sauf avec nosotros et vosotros : quiero, quieres, quiere, queremos, queréis, quieren.</p>
+ <p><b>GUSTAR</b> s’accorde avec ce qui plaît : me gusta <b>el</b> jamón (singulier) · me gust<b>an</b> <b>las</b> fresas (pluriel). À lui / elle : <b>le</b> gusta.</p>
+ <p>Nombres : 20 veinte · 21 veintiuno · 23 veintitrés · 30 treinta · 35 treinta y cinco · 40 cuarenta · 50 cincuenta · 60 sesenta · 70 setenta · 80 ochenta · 90 noventa · 100 cien. Un prix : <b>dos euros con cincuenta</b> (2,50 €).</p>`,
+ eps:[
+ {name:'Au stand de fruits',digit:'tres',items:[
+  C('« La fresa », c’est…',['la fraise','la framboise','la pomme','l’orange'],0,'La pomme = la manzana, l’orange = la naranja, la banane = el plátano.'),
+  C('« Le fromage », c’est…',['el queso','el jamón','el pan','el pescado'],0,'Jamón = jambon, pan = pain, pescado = poisson.'),
+  Li('Las fresas cuestan cuatro euros el kilo.','Quel est le prix des fraises ?',['14 € le kilo','4 € le kilo','40 € le kilo','2 € le kilo'],1,'<b>Cuatro</b> = 4. Catorce = 14, cuarenta = 40.'),
+  Li('Son veintitrés euros con cincuenta.','Combien faut-il payer ?',['13,50 €','23,50 €','33,15 €','20,35 €'],1,'<b>Veintitrés</b> = 23, <b>con cincuenta</b> = ,50.'),
+  F('35 en lettres : treinta y ___','cinco','35 = treinta y <b>cinco</b>. De 31 à 99, on met <b>y</b> entre les dizaines et les unités.'),
+  C('« 70 », c’est…',['sesenta','setenta','siete','diecisiete'],1,'60 sesenta, <b>70 setenta</b>, 7 siete, 17 diecisiete.'),
+  D('Un kilo de naranjas, por favor.','Naranjas = oranges. Por favor = s’il vous plaît.')]},
+ {name:'Querer et gustar',digit:'ocho',items:[
+  F('Yo ___ un zumo de naranja. (querer)','quiero','Querer → yo <b>quiero</b> (e → ie).'),
+  F('Nosotros ___ jamón. (querer)','queremos','Avec nosotros, pas de changement : <b>queremos</b>.'),
+  F('¿Tú ___ fresas? (querer)','quieres','Tú → <b>quieres</b>.'),
+  C('« J’aime les fraises. »',['Me gusta las fresas','Me gustan las fresas','Yo gusto las fresas','Me gustas las fresas'],1,'Las fresas = pluriel → me <b>gustan</b>.'),
+  C('« Il aime le jambon. »',['Le gusta el jamón','Le gustan el jamón','Él gusta el jamón','Se gusta el jamón'],0,'À lui = <b>le</b>. El jamón = singulier → gusta.'),
+  W('Écris : « Je voudrais un kilo de pommes, s’il vous plaît. »',['Quiero un kilo de manzanas, por favor','Quería un kilo de manzanas, por favor','Querría un kilo de manzanas, por favor','Me pone un kilo de manzanas, por favor','Póngame un kilo de manzanas, por favor'],'<b>Quiero</b> (ou quería, plus poli) un kilo de <b>manzanas</b>. Au marché, on entend aussi « ¿Me pone…? ».'),
+  B('Remets dans l’ordre : « Je n’aime pas le poisson. »','No me gusta el pescado.','<b>No</b> se place avant me gusta.',['gustan'])]},
+ {name:'La marchande a vu le voleur',digit:'seis',items:[
+  O('Remets la scène d’achat dans l’ordre.',[['Vendedora','Buenos días. ¿Qué quiere?'],['Tú','Hola. Quiero medio kilo de fresas.'],['Vendedora','Aquí tiene. ¿Algo más?'],['Tú','No, gracias. ¿Cuánto es?'],['Vendedora','Son dos euros.'],['Tú','Tome. Una pregunta: ¿ha visto a un hombre con una gorra roja?']],'<b>¿Algo más?</b> = autre chose ? · <b>Tome</b> = tenez.'),
+  Li('Sí, un hombre con una gorra roja compró un bocadillo de jamón y se fue hacia el metro de Liceu.','Où l’homme est-il parti ?',['vers le port','vers le métro Liceu','vers l’hôtel','au Camp Nou'],1,'<b>Se fue hacia</b> = il est parti vers. Compró, se fue : c’est le passé, tu le travailleras à l’hôtel (salle 6).'),
+  Li('Sí, un hombre con una gorra roja compró un bocadillo de jamón y se fue hacia el metro de Liceu.','Qu’a-t-il acheté ?',['un sandwich au jambon','des fraises','un jus','du fromage'],0,'<b>Bocadillo</b> = sandwich (dans une baguette).'),
+  F('¿Cuánto ___ las fresas? (costar, pluriel)','cuestan','Costar change o → <b>ue</b> : cuesta, <b>cuestan</b>.'),
+  C('« C’est combien ? » (pour payer)',['¿Cuánto es?','¿Cuánto son?','¿Qué es?','¿Cómo es?'],0,'Au moment de payer : <b>¿Cuánto es?</b>'),
+  W('Écris : « Je n’aime pas le poisson mais j’aime les fruits. »',['No me gusta el pescado pero me gusta la fruta','No me gusta el pescado pero me gustan las frutas'],'<b>Pero</b> = mais. La fruta (singulier) → gusta ; las frutas (pluriel) → gustan.')]}
+ ],
+ next:'Direction le <b>métro de Liceu</b>, ligne 3 (la verte).'},
+
+{id:'metro',name:'El metro',c:'#1d8a4e',xy:[600,195],code:'509',audioDigits:false,
+ story:`<p><b>13 h 45.</b> Dans la station Liceu, des annonces, des horaires, un agent pressé. Le voleur a pris le métro… mais vers où ? Lis l’heure, comprends les annonces et parle au futur proche.</p>`,
+ rappel:`<p><b>L’heure</b> : es <b>la</b> una (1 h) · son <b>las</b> dos, las tres… · y cuarto (et quart) · y media (et demie) · menos cuarto (moins le quart). ¿A qué hora…? = à quelle heure… ?</p>
+ <p><b>IR</b> (aller) : voy, vas, va, vamos, vais, van. <b>Futur proche</b> = ir + <b>a</b> + infinitif : voy <b>a</b> comprar (je vais acheter). N’oublie jamais le <b>a</b>.</p>
+ <p><b>Obligation</b> = tener + <b>que</b> + infinitif : tengo <b>que</b> cambiar (je dois changer). Vocabulaire : el billete (ticket), la línea, la parada (arrêt), el andén (quai), bajar (descendre), cambiar (changer).</p>`,
+ eps:[
+ {name:'Lire l’heure',digit:'cinco',items:[
+  Li('Son las tres y media.','Quelle heure est-il ?',['3 h 30','3 h 15','2 h 30','13 h 00'],0,'<b>Y media</b> = et demie.'),
+  Li('Es la una y cuarto.','Quelle heure est-il ?',['1 h 15','1 h 45','4 h 01','12 h 15'],0,'<b>Y cuarto</b> = et quart. Avec 1 h : <b>es la</b> una.'),
+  Li('Son las nueve menos cuarto.','Quelle heure est-il ?',['9 h 15','8 h 45','9 h 45','8 h 15'],1,'<b>Menos cuarto</b> = moins le quart : 9 h moins le quart = 8 h 45.'),
+  C('« Il est 6 h 20. »',['Son las seis y veinte','Es las seis y veinte','Son las veinte y seis','Está las seis y veinte'],0,'À partir de 2 h : <b>son las</b>…'),
+  F('Il est 1 h : ___ la una.','es','Une seule heure → singulier : <b>es</b> la una.'),
+  D('El metro sale a las cuatro y diez.','Sale = part (verbe salir). A las cuatro y diez = à 4 h 10.'),
+  C('« ¿A qué hora sale el tren? » veut dire…',['Quelle heure est-il ?','À quelle heure part le train ?','Où va le train ?','Le train est en retard ?'],1,'Quelle heure est-il ? = ¿Qué hora es?')]},
+ {name:'Le futur proche',digit:'cero',items:[
+  F('Yo ___ al Camp Nou. (ir)','voy','Ir → yo <b>voy</b>. A + el = <b>al</b>.'),
+  F('Nosotros ___ a coger el metro. (ir)','vamos','Nosotros → <b>vamos</b>.'),
+  F('Ellos ___ a la Sagrada Familia. (ir)','van','Ellos → <b>van</b>.'),
+  C('« Je vais acheter un ticket. »',['Voy a comprar un billete','Voy comprar un billete','Voy a compro un billete','Soy a comprar un billete'],0,'Ir + <b>a</b> + infinitif : voy <b>a comprar</b>.'),
+  W('Écris : « Ce soir, nous allons voir le match. »',['Esta noche vamos a ver el partido'],'<b>Esta noche</b> = ce soir. <b>Vamos a ver</b> = nous allons voir. Le match = <b>el partido</b>.'),
+  Li('Mañana voy a visitar el museo con mi hermana.','Que va faire cette personne demain ?',['visiter le musée avec sa sœur','voir un match avec son frère','acheter un ticket','prendre le métro'],0,'<b>Mañana</b> = demain. <b>Voy a visitar</b> = je vais visiter. <b>Mi hermana</b> = ma sœur.'),
+  B('Remets dans l’ordre : « Tu vas descendre au prochain arrêt. »','Vas a bajar en la próxima parada.','Ir + a + infinitif : vas <b>a bajar</b>.',['vamos'])]},
+ {name:'L’agent du métro',digit:'nueve',items:[
+  C('« Je dois changer de ligne. »',['Tengo que cambiar de línea','Tengo cambiar de línea','Soy que cambiar de línea','Tengo de cambiar línea'],0,'Obligation : tener <b>que</b> + infinitif.'),
+  F('Tú ___ que comprar un billete. (tener)','tienes','Tú → <b>tienes</b> que…'),
+  F('Nosotros ___ que salir ahora. (tener)','tenemos','Nosotros → <b>tenemos</b> que…'),
+  Li('Próxima estación: Sagrada Família. Correspondencia con la línea dos.','Quelle est la prochaine station ?',['Liceu','Sagrada Família','Drassanes','Palau Reial'],1,'<b>Próxima estación</b> = prochaine station.'),
+  Li('Próxima estación: Sagrada Família. Correspondencia con la línea dos.','Correspondance avec quelle ligne ?',['ligne 1','ligne 2','ligne 3','ligne 5'],1,'<b>Correspondencia con la línea dos</b> = correspondance avec la ligne 2.'),
+  O('Remets la conversation avec l’agent dans l’ordre.',[['Tú','Perdone, ¿para ir a la Sagrada Familia?'],['Agente','Tiene que coger la línea tres y cambiar en Diagonal.'],['Tú','¿Y después?'],['Agente','Después coge la línea cinco y baja en Sagrada Família.'],['Tú','¿Está lejos?'],['Agente','No, unos quince minutos.']],'<b>Tiene que coger</b> = vous devez prendre. <b>Baja en</b> = descendez à.'),
+  W('Écris : « Je dois prendre le métro. »',['Tengo que coger el metro','Tengo que tomar el metro'],'<b>Tengo que</b> + infinitif. Prendre (un transport) = <b>coger</b> en Espagne (tomar marche aussi).')]}
+ ],
+ next:'L’agent se souvient : « Sí, el hombre de la gorra roja bajó en <b>Sagrada Família</b>. »'},
+
+{id:'sagrada',name:'Sagrada Familia',c:'#7a3fb0',xy:[770,120],code:'261',audioDigits:true,
+ story:`<p><b>15 h 00.</b> Devant la basilique, la foule. Le guide et la vendeuse de la boutique ont vu ton suspect ce matin. À partir d’ici, les chiffres du code ne s’écrivent plus : <b>tu dois les écouter</b>.</p>`,
+ rappel:`<p><b>SER ou ESTAR ?</b> Ser = ce qu’une chose est (grande, belle, ancienne). Estar = où elle se trouve, et un état passager (fatigué, fermé, vide). La basílica <b>es</b> alta · la basílica <b>está</b> en Barcelona · hoy <b>estoy</b> cansado.</p>
+ <p><b>Passé composé (pretérito perfecto)</b> = haber + participe : <b>he, has, ha, hemos, habéis, han</b> + habl<b>ado</b> / com<b>ido</b> / sal<b>ido</b>. On l’utilise pour ce qui s’est passé <b>aujourd’hui</b>, ce matin, cette semaine.</p>
+ <p>Participes irréguliers : hacer → <b>hecho</b> · ver → <b>visto</b> · poner → <b>puesto</b> · escribir → <b>escrito</b> · decir → <b>dicho</b> · abrir → <b>abierto</b> · volver → <b>vuelto</b>.</p>`,
+ eps:[
+ {name:'Ser ou estar ?',digit:'dos',items:[
+  C('La Sagrada Familia ___ en Barcelona.',['es','está','hay','tiene'],1,'Où se trouve une chose précise → <b>está</b>.'),
+  C('La basílica ___ muy alta.',['es','está','hay','tiene'],0,'Une caractéristique → <b>es</b>.'),
+  C('Hoy los turistas ___ cansados.',['son','están','hay','tienen'],1,'Un état passager (fatigués aujourd’hui) → <b>están</b>.'),
+  C('___ muchos turistas delante de la puerta.',['Hay','Están','Son','Tienen'],0,'Il y a beaucoup de… → <b>hay</b>.'),
+  Li('La Sagrada Familia es una basílica del arquitecto Antoni Gaudí. Las obras empezaron en mil ochocientos ochenta y dos.','En quelle année les travaux ont-ils commencé ?',['1882','1928','1992','1852'],0,'<b>Mil ochocientos ochenta y dos</b> = 1882 (année de la pose de la première pierre).'),
+  F('Yo ___ cansado hoy. (estar)','estoy','État passager → <b>estoy</b>.'),
+  W('Écris : « La basilique est très belle. »',['La basílica es muy bonita','La basílica es muy bella','La basílica es preciosa','La basílica es muy preciosa'],'Caractéristique → <b>es</b>. Belle = bonita / bella.')]},
+ {name:'Qu’est-ce que tu as fait ?',digit:'seis',items:[
+  F('Yo ___ visitado el museo. (haber)','he','Yo → <b>he</b> + participe.'),
+  F('Nosotros ___ comido en la Boqueria. (haber)','hemos','Nosotros → <b>hemos</b>.'),
+  F('El ladrón ha ___ por la puerta. (salir)','salido','-ir → <b>-ido</b> : salido.'),
+  C('« J’ai vu l’homme. »',['He visto al hombre','He veído al hombre','Ha visto al hombre','Tengo visto al hombre'],0,'Ver → participe irrégulier <b>visto</b>. Devant une personne on met <b>a</b> : al hombre.'),
+  F('¿Qué has ___ hoy? (hacer)','hecho','Hacer → <b>hecho</b> (irrégulier).'),
+  F('Ellos ___ escrito un mensaje. (haber)','han','Ellos → <b>han</b>.'),
+  D('Hoy he visto la Sagrada Familia.','<b>He visto</b> = j’ai vu.')]},
+ {name:'La boutique de souvenirs',digit:'uno',items:[
+  Li('Esta mañana un hombre con una gorra roja ha entrado en la tienda. Ha comprado un mapa y ha preguntado por el Hotel Mar Azul.','Qu’a acheté l’homme ?',['un plan','un livre','une casquette','une coupe'],0,'<b>Ha comprado un mapa</b> = il a acheté un plan.'),
+  Li('Esta mañana un hombre con una gorra roja ha entrado en la tienda. Ha comprado un mapa y ha preguntado por el Hotel Mar Azul.','Quel hôtel cherchait-il ?',['Hotel Sol','Hotel Mar Azul','Hotel Gaudí','Hotel Rambla'],1,'<b>Ha preguntado por</b> = il a demandé où était…'),
+  O('Remets la conversation avec la vendeuse dans l’ordre.',[['Tú','Hola, ¿ha visto a este hombre?'],['Vendedora','Sí, ha estado aquí esta mañana.'],['Tú','¿Qué ha hecho?'],['Vendedora','Ha comprado un mapa de la ciudad.'],['Tú','¿Y adónde ha ido?'],['Vendedora','Ha ido al Hotel Mar Azul, cerca del puerto.']],'Tout est au passé composé car c’est arrivé <b>esta mañana</b>.'),
+  W('Écris : « Aujourd’hui, j’ai visité la Sagrada Familia. »',['Hoy he visitado la Sagrada Familia'],'<b>Hoy</b> → passé composé : <b>he visitado</b>.'),
+  W('Écris : « Nous avons mangé à la Boqueria. »',['Hemos comido en la Boqueria'],'<b>Hemos comido</b>. « À » + lieu = <b>en</b>.'),
+  B('Remets dans l’ordre : « Où as-tu mis la coupe ? »','¿Dónde has puesto la copa?','Poner → participe irrégulier <b>puesto</b>.',['ponido'])]}
+ ],
+ next:'Prochaine étape : <b>l’Hotel Mar Azul</b>, près du port (un hôtel inventé pour l’enquête).'},
+
+{id:'hotel',name:'Hotel Mar Azul',c:'#0e7c86',xy:[720,280],code:'834',audioDigits:true,
+ story:`<p><b>16 h 15.</b> À la réception, Marta connaît tous les clients. L’homme à la casquette a dormi ici. Pour lire le registre, il te faut le passé simple espagnol, le temps des récits.</p>`,
+ rappel:`<p><b>Pretérito indefinido</b> : une action finie à un moment précis du passé (<b>ayer</b> = hier, anoche, el lunes, en 2015). Avec <b>hoy</b> ou <b>esta mañana</b>, on garde le passé composé.</p>
+ <div class="scroll"><table><tr><th></th><th>hablar</th><th>comer</th><th>salir</th></tr>
+ <tr><td>yo</td><td>hablé</td><td>comí</td><td>salí</td></tr><tr><td>tú</td><td>hablaste</td><td>comiste</td><td>saliste</td></tr><tr><td>él / ella</td><td>habló</td><td>comió</td><td>salió</td></tr>
+ <tr><td>nosotros</td><td>hablamos</td><td>comimos</td><td>salimos</td></tr><tr><td>vosotros</td><td>hablasteis</td><td>comisteis</td><td>salisteis</td></tr><tr><td>ellos</td><td>hablaron</td><td>comieron</td><td>salieron</td></tr></table></div>
+ <p>⚠️ L’accent compte : hablo (je parle) ≠ habló (il a parlé). Verbes en -gar : pagar → <b>pagué</b>, llegar → <b>llegué</b> (on ajoute un u à la 1ʳᵉ personne).</p>
+ <p>Hôtel : la habitación (chambre) individual / doble, la llave (clé), el ascensor, la planta (étage), el desayuno (petit-déjeuner), la reserva.</p>`,
+ eps:[
+ {name:'À la réception',digit:'ocho',items:[
+  C('« La llave », c’est…',['la clé','la chambre','l’ascenseur','le lit'],0,'La chambre = la habitación, le lit = la cama.'),
+  C('« Le petit-déjeuner », c’est…',['el desayuno','la comida','la cena','la merienda'],0,'La comida = le déjeuner, la cena = le dîner.'),
+  Li('Su habitación es la trescientos doce, en la tercera planta. El desayuno es de siete a diez.','Quel est le numéro de la chambre ?',['213','312','302','320'],1,'<b>Trescientos doce</b> = 312. Tercera planta = 3ᵉ étage.'),
+  Li('Su habitación es la trescientos doce, en la tercera planta. El desayuno es de siete a diez.','À quelle heure est le petit-déjeuner ?',['de 7 h à 10 h','de 8 h à 11 h','de 6 h à 9 h','de 10 h à 12 h'],0,'<b>De siete a diez</b> = de 7 h à 10 h.'),
+  O('Remets l’arrivée à l’hôtel dans l’ordre.',[['Tú','Buenas tardes. Tengo una reserva.'],['Marta','¿A nombre de quién, por favor?'],['Tú','A nombre de Lionel.'],['Marta','Sí, una habitación individual para dos noches.'],['Tú','¿El desayuno está incluido?'],['Marta','Sí, está incluido. Aquí tiene la llave.']],'<b>¿A nombre de quién?</b> = à quel nom ?'),
+  W('Écris : « Je voudrais une chambre double pour une nuit. »',['Quiero una habitación doble para una noche','Quería una habitación doble para una noche','Querría una habitación doble para una noche'],'<b>Una habitación doble</b>, <b>para</b> una noche.'),
+  D('¿Dónde está el ascensor?','Ascensor = ascenseur.')]},
+ {name:'Le passé des récits',digit:'tres',items:[
+  F('Ayer yo ___ con la recepcionista. (hablar)','hablé','Yo + -ar → <b>-é</b> avec accent : hablé.'),
+  F('Ayer él ___ al hotel. (llegar)','llegó','Él + -ar → <b>-ó</b> : llegó.'),
+  F('Ayer nosotros ___ paella. (comer)','comimos','Nosotros + -er → <b>-imos</b> : comimos.'),
+  F('Ellos ___ a las ocho. (salir)','salieron','Ellos + -ir → <b>-ieron</b> : salieron.'),
+  F('¿Tú ___ la habitación? (pagar)','pagaste','Tú → <b>-aste</b> : pagaste.'),
+  C('« Hier, j’ai dîné à l’hôtel. »',['Ayer cené en el hotel','Ayer he cenado en el hotel','Ayer ceno en el hotel','Ayer cenó en el hotel'],0,'<b>Ayer</b> → indefinido. Yo → <b>cené</b> (cenó = il a dîné).'),
+  D('Ayer el hombre pagó en efectivo.','<b>Pagó en efectivo</b> = il a payé en espèces.')]},
+ {name:'Le registre de l’hôtel',digit:'cuatro',items:[
+  Li('El señor llegó ayer por la noche. Pagó en efectivo y salió esta mañana a las siete con una bolsa de deporte muy grande.','Quand est-il arrivé ?',['hier soir','ce matin','il y a une semaine','à midi'],0,'<b>Llegó ayer por la noche</b> = il est arrivé hier soir.'),
+  Li('El señor llegó ayer por la noche. Pagó en efectivo y salió esta mañana a las siete con una bolsa de deporte muy grande.','Qu’avait-il avec lui en partant ?',['une valise rouge','un grand sac de sport','une boîte','rien'],1,'<b>Una bolsa de deporte</b> = un sac de sport.'),
+  Li('El señor llegó ayer por la noche. Pagó en efectivo y salió esta mañana a las siete con una bolsa de deporte muy grande.','Comment a-t-il payé ?',['par carte','en espèces','il n’a pas payé','par chèque'],1,'<b>En efectivo</b> = en espèces. Par carte = con tarjeta.'),
+  F('Ayer el ladrón ___ una nota en la habitación. (dejar)','dejó','Él → <b>dejó</b> (il a laissé).'),
+  W('Écris : « Hier, je suis arrivé à Barcelone. »',['Ayer llegué a Barcelona'],'Yo + llegar → <b>llegué</b> (avec u). Arriver à = llegar <b>a</b>.'),
+  C('La note trouvée dans la chambre : « Hoy, a las seis de la tarde: barco en el puerto. ¡No olvides la bolsa! » À quelle heure est le bateau ?',['8 h','18 h','16 h','6 h du matin'],1,'<b>A las seis de la tarde</b> = à 6 h de l’après-midi, donc 18 h. No olvides = n’oublie pas.'),
+  B('Remets dans l’ordre : « L’homme est sorti de l’hôtel à sept heures. »','El hombre salió del hotel a las siete.','<b>Salió</b> = il est sorti. De + el = <b>del</b>.',['salí'])]}
+ ],
+ next:'Le bateau part à 18 h : file au <b>port</b> !'},
+
+{id:'puerto',name:'El puerto',c:'#1d55c4',xy:[590,360],code:'750',audioDigits:true,
+ story:`<p><b>17 h 30.</b> Le vent souffle sur le Port Vell. Un pêcheur raccommode ses filets. Il a tout vu, mais il raconte au passé, avec des verbes qui n’en font qu’à leur tête.</p>`,
+ rappel:`<p><b>La météo</b> : hace sol, hace calor, hace frío, hace viento, hace buen / mal tiempo · llueve (il pleut) · está nublado (c’est nuageux). Attention : <b>tengo</b> frío = j’ai froid (moi), <b>hace</b> frío = il fait froid (dehors).</p>
+ <p><b>Indefinido irrégulier</b> (sans accent !)</p>
+ <div class="scroll"><table><tr><th></th><th>ir / ser</th><th>hacer</th><th>ver</th><th>estar</th></tr>
+ <tr><td>yo</td><td>fui</td><td>hice</td><td>vi</td><td>estuve</td></tr><tr><td>tú</td><td>fuiste</td><td>hiciste</td><td>viste</td><td>estuviste</td></tr><tr><td>él / ella</td><td>fue</td><td>hizo</td><td>vio</td><td>estuvo</td></tr>
+ <tr><td>nosotros</td><td>fuimos</td><td>hicimos</td><td>vimos</td><td>estuvimos</td></tr><tr><td>ellos</td><td>fueron</td><td>hicieron</td><td>vieron</td><td>estuvieron</td></tr></table></div>`,
+ eps:[
+ {name:'La météo au port',digit:'siete',items:[
+  C('« Il y a du vent. »',['Hace viento','Está viento','Es viento','Tiene viento'],0,'Météo → <b>hace</b> + nom.'),
+  C('« Il pleut. »',['Llueve','Hace lluvia','Es lluvia','Está llover'],0,'Il pleut = <b>llueve</b> (verbe llover).'),
+  Li('Hoy hace sol y calor, pero esta noche va a llover.','Quel temps fera-t-il ce soir ?',['du soleil','de la pluie','de la neige','du vent'],1,'<b>Va a llover</b> = il va pleuvoir (futur proche !).'),
+  C('« Il fait froid. »',['Hace frío','Es frío','Está frío','Tengo frío'],0,'Dehors → <b>hace</b> frío. Tengo frío = j’ai froid.'),
+  F('En invierno ___ frío en Madrid. (faire)','hace','Météo → <b>hace</b>.'),
+  D('Hace mucho viento en el puerto.','<b>Mucho viento</b> = beaucoup de vent.'),
+  W('Écris : « Aujourd’hui il fait beau et chaud. »',['Hoy hace sol y calor','Hoy hace buen tiempo y calor','Hoy hace buen tiempo y hace calor','Hoy hace sol y hace calor'],'<b>Hace buen tiempo</b> (il fait beau) ou <b>hace sol</b>, et <b>hace calor</b>.')]},
+ {name:'Les irréguliers du passé',digit:'cinco',items:[
+  F('Ayer yo ___ al puerto. (ir)','fui','Ir → yo <b>fui</b> (sans accent).'),
+  F('El ladrón ___ al barco. (ir)','fue','Ir → él <b>fue</b>.'),
+  F('Ayer yo ___ un barco rojo. (ver)','vi','Ver → yo <b>vi</b>.'),
+  F('¿Qué ___ tú ayer? (hacer)','hiciste','Hacer → tú <b>hiciste</b>.'),
+  F('Él ___ una foto del barco. (hacer)','hizo','Hacer → él <b>hizo</b> (avec z).'),
+  C('« Hier, nous sommes allés au port. »',['Ayer fuimos al puerto','Ayer fuemos al puerto','Ayer vamos al puerto','Ayer fueron al puerto'],0,'Nosotros → <b>fuimos</b>.'),
+  F('Ayer nosotros ___ en el hotel. (estar)','estuvimos','Estar → nosotros <b>estuvimos</b>.')]},
+ {name:'Le pêcheur',digit:'cero',items:[
+  Li('Hace una hora vi a un hombre con una gorra roja. Fue al barco número catorce, pero no subió: dejó la bolsa y se fue al estadio en taxi.','Vers quel bateau est-il allé ?',['le n° 4','le n° 14','le n° 40','le n° 24'],1,'<b>Catorce</b> = 14.'),
+  Li('Hace una hora vi a un hombre con una gorra roja. Fue al barco número catorce, pero no subió: dejó la bolsa y se fue al estadio en taxi.','Qu’a fait l’homme ensuite ?',['il est monté dans le bateau','il a laissé le sac et est reparti au stade en taxi','il a jeté la coupe à l’eau','il s’est endormi'],1,'<b>No subió</b> = il n’est pas monté. <b>Dejó la bolsa</b> = il a laissé le sac. <b>Se fue al estadio</b> = il est parti au stade.'),
+  O('Remets la conversation avec le pêcheur dans l’ordre.',[['Tú','Perdone, ¿vio a un hombre con una gorra roja?'],['Pescador','Sí, lo vi hace una hora.'],['Tú','¿Adónde fue?'],['Pescador','Fue al barco catorce, pero no subió.'],['Tú','¿Y qué hizo?'],['Pescador','Dejó una bolsa y se fue en taxi al estadio.']],'<b>Hace una hora</b> = il y a une heure. <b>Lo vi</b> = je l’ai vu.'),
+  W('Écris : « Hier, je suis allé au port. »',['Ayer fui al puerto'],'<b>Ayer</b> → indefinido. Ir → <b>fui</b>. A + el = <b>al</b>.'),
+  W('Écris : « J’ai vu un homme avec une casquette rouge. »',['Vi a un hombre con una gorra roja','He visto a un hombre con una gorra roja'],'<b>Vi</b> (ou he visto) + <b>a</b> devant une personne.'),
+  C('Dans le sac, un papier : « Vestuario del equipo, a las ocho. ¡Es una sorpresa! » Ça veut dire…',['Rendez-vous à 20 h au vestiaire, c’est une surprise','Le bateau part à 8 h','La coupe est vendue','Le match est annulé'],0,'<b>Vestuario del equipo</b> = vestiaire de l’équipe. Le match est ce soir : a las ocho = 20 h.')]}
+ ],
+ next:'Le taxi est reparti vers le stade : la réponse est dans <b>le vestiaire</b> !'},
+
+{id:'vestuario',name:'El vestuario',c:'#f5c400',xy:[245,225],code:'192',audioDigits:true,
+ story:`<p><b>19 h 30.</b> Retour au Camp Nou, les couloirs sous les tribunes. Derrière la porte du vestiaire, des voix… et un reflet argenté. Dernière salle : tout ce que tu as appris y passe.</p>`,
+ rappel:`<p>Révision des quatre temps vus dans l’enquête :</p>
+ <div class="scroll"><table><tr><th>Temps</th><th>Quand</th><th>Exemple</th></tr>
+ <tr><td>Présent</td><td>maintenant, d’habitude</td><td>Vivimos en Francia. Tengo 40 años.</td></tr>
+ <tr><td>Futur proche</td><td>bientôt, ce soir</td><td>Esta noche vamos a ver el partido.</td></tr>
+ <tr><td>Passé composé</td><td>aujourd’hui, ce matin</td><td>Hoy he visto el estadio.</td></tr>
+ <tr><td>Indefinido</td><td>hier, il y a une heure</td><td>Ayer fui al puerto. El equipo jugó bien.</td></tr></table></div>`,
+ eps:[
+ {name:'Révision express',digit:'uno',items:[
+  F('Yo ___ 40 años. (tener)','tengo','L’âge → <b>tengo</b>.'),
+  F('Nosotros ___ en Francia. (vivir)','vivimos','<b>Vivimos</b>, avec i.'),
+  F('Esta noche nosotros ___ a ganar. (ir)','vamos','Futur proche : <b>vamos</b> a ganar.'),
+  F('Hoy he ___ el estadio. (ver)','visto','Ver → <b>visto</b>.'),
+  F('Ayer el equipo ___ muy bien. (jugar)','jugó','Jugar → él <b>jugó</b>.'),
+  C('___ muchos aficionados en el estadio.',['Hay','Están','Son','Tienen'],0,'Il y a = <b>hay</b>.'),
+  F('Los jugadores ___ en el vestuario. (estar)','están','Où sont-ils → <b>están</b>.')]},
+ {name:'La vérité',digit:'nueve',items:[
+  Li('Me llamo Andreu y soy el utillero del equipo. Esta mañana he cogido la copa para ponerla en el vestuario. Quería dar una sorpresa a los jugadores antes del partido. ¡Lo siento mucho!','Qui est Andreu ?',['le gardien de but','l’intendant chargé du matériel de l’équipe','un touriste','un policier'],1,'<b>El utillero</b> = la personne qui s’occupe des maillots, ballons et du matériel.'),
+  Li('Me llamo Andreu y soy el utillero del equipo. Esta mañana he cogido la copa para ponerla en el vestuario. Quería dar una sorpresa a los jugadores antes del partido. ¡Lo siento mucho!','Pourquoi a-t-il pris la coupe ?',['pour la vendre','pour faire une surprise aux joueurs avant le match','pour la nettoyer','pour la prendre en photo'],1,'<b>Quería dar una sorpresa a los jugadores</b> = il voulait faire une surprise aux joueurs.'),
+  O('Remets la grande explication dans l’ordre.',[['Tú','¡Por fin! ¿Usted tiene la copa?'],['Andreu','Sí, está aquí, en el vestuario.'],['Tú','¿Por qué la ha cogido sin decir nada?'],['Andreu','Quería dar una sorpresa a los jugadores. Lo siento.'],['Tú','Bueno, tenemos que devolverla al museo después del partido.'],['Andreu','De acuerdo. ¿Quiere ver el partido con nosotros?']],'<b>Sin decir nada</b> = sans rien dire. <b>Devolver</b> = rendre.'),
+  D('La copa está en el vestuario.','La copa <b>está</b> : on dit où elle se trouve.'),
+  C('« Je suis désolé. »',['Lo siento','Me siento','Estoy siento','Soy triste'],0,'<b>Lo siento</b> = je suis désolé. Me siento = je m’assois.'),
+  F('Andreu ___ ver el partido con nosotros. (querer, présent)','quiere','Querer → él <b>quiere</b>.')]},
+ {name:'Le rapport d’enquête',digit:'dos',items:[
+  W('Écris : « Je m’appelle Lionel et je suis détective. »',['Me llamo Lionel y soy detective'],'<b>Me llamo</b> + <b>soy</b> (métier, sans article).'),
+  W('Écris : « Ce matin, j’ai cherché la coupe dans Barcelone. »',['Esta mañana he buscado la copa en Barcelona','Esta mañana busqué la copa en Barcelona','Esta mañana he buscado la copa por Barcelona','Esta mañana busqué la copa por Barcelona'],'<b>Esta mañana</b> → he buscado (busqué s’entend aussi).'),
+  W('Écris : « Hier, l’homme est allé à l’hôtel. »',['Ayer el hombre fue al hotel'],'<b>Ayer</b> → indefinido : <b>fue</b>.'),
+  W('Écris : « Ce soir, nous allons voir le match au stade. »',['Esta noche vamos a ver el partido en el estadio'],'Futur proche : <b>vamos a ver</b>. Au stade = <b>en el</b> estadio.'),
+  W('Écris : « Il y a beaucoup de supporters au Camp Nou. »',['Hay muchos aficionados en el Camp Nou'],'<b>Hay muchos aficionados</b>.'),
+  B('Remets dans l’ordre : « Nous avons la coupe et nous allons gagner ! »','¡Tenemos la copa y vamos a ganar!','<b>Tenemos</b> (présent) + <b>vamos a ganar</b> (futur proche).',['somos'])]}
+ ],
+ next:'La coupe est retrouvée, intacte, à 20 h 15. Elle sera rendue au musée après le match.'}
+];
+
+/* ================= ÉTAT & SAUVEGARDE ================= */
+const KEY='copa-perdida-v1';
+const blank=()=>({v:1,pts:30,time:0,rooms:{},errs:{},fixed:0,hints:0,firstOk:0,view:'map',room:0,ep:null,done:false,doneTime:0,updatedAt:0});
+let st=blank();try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(blank(),s)}catch(e){}
+const R=id=>st.rooms[id]||(st.rooms[id]={open:false,eps:{},t:0,wrong:0});
+const E=(r,e)=>{const x=R(ROOMS[r].id);return x.eps[e]||(x.eps[e]={done:false,q:null})};
+const cloud={ref:null,ready:false,busy:false,again:false,state:'wait'};
+const SYNC={wait:'Connexion à ta sauvegarde en ligne…',ok:'Enquête sauvegardée en ligne ✓ Tu la retrouves sur tous tes appareils.',saving:'Enregistrement en ligne…',local:'Sauvegarde dans ce navigateur uniquement. Pense à « Copier ma sauvegarde » de temps en temps.',err:'La sauvegarde en ligne n’a pas répondu. Ta partie est gardée dans ce navigateur, nouvel essai au prochain changement.'};
+function paintSync(){document.querySelectorAll('.sync').forEach(el=>{el.textContent=SYNC[cloud.state];el.dataset.s=cloud.state})}
+async function push(){if(!cloud.ready)return;if(cloud.busy){cloud.again=true;return}cloud.busy=true;cloud.state='saving';paintSync();
+ try{await cloud.ref.set({json:JSON.stringify(st),updatedAt:st.updatedAt});cloud.state='ok'}catch(e){cloud.state='err'}
+ cloud.busy=false;paintSync();if(cloud.again){cloud.again=false;push()}}
+let pt=null;
+function save(){st.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}clearTimeout(pt);pt=setTimeout(push,800)}
+async function initCloud(){
+ if(!window.claude||typeof claude.use!=='function'){cloud.state='local';paintSync();return}
+ const timer=setTimeout(()=>{if(!cloud.ready){cloud.state='local';paintSync()}},12000);
+ try{
+  const db=await claude.use('db'),u=await claude.use('user');
+  if(!db||!u){clearTimeout(timer);cloud.state='local';paintSync();return}
+  const id=await u.id();if(!id){clearTimeout(timer);cloud.state='local';paintSync();return}
+  cloud.ref=db.collection('data/users/'+id).doc('progress');
+  const snap=await cloud.ref.get();clearTimeout(timer);
+  let remoteAt=0;
+  if(snap.exists){const r=snap.data()||{};remoteAt=r.updatedAt||0;let rs=null;try{rs=JSON.parse(r.json)}catch(e){}
+   if(rs&&remoteAt>(st.updatedAt||0)){st=Object.assign(blank(),rs);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}cur=null;render()}}
+  else if(snap.metadata&&snap.metadata.fromCache){cloud.state='err';paintSync();return}
+  cloud.ready=true;cloud.state='ok';paintSync();
+  if((st.updatedAt||0)>remoteAt)push();
+ }catch(e){clearTimeout(timer);cloud.state='err';paintSync()}
+}
+
+/* ================= AUDIO ================= */
+let tts=null;
+const esVoice=()=>{try{const vs=speechSynthesis.getVoices();return vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))}catch(e){}};
+try{window.speechSynthesis&&speechSynthesis.getVoices()}catch(e){}
+function say(t,slow){
+ const v=esVoice();
+ if(!v&&tts){tts.speak(t,{language:'es',rate:slow?.75:.95}).catch(()=>{});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';if(v)u.voice=v;u.rate=slow?.62:.9;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ================= OUTILS ================= */
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRON=/^(yo|tú|él|ella|nosotros|nosotras|vosotros|vosotras|ellos|ellas|usted|ustedes) /;
+const clean=s=>String(s).toLowerCase().replace(/[¿?¡!.,;:«»"“”()…]/g,' ').replace(/\s+/g,' ').trim().replace(PRON,'');
+const flat=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+function judge(ans,models){const a=clean(ans);if(!a)return 0;for(const m of models)if(clean(m)===a)return 2;for(const m of models)if(flat(clean(m))===flat(a))return 1;return 0}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const unlocked=i=>i===0||R(ROOMS[i-1].id).open;
+const KIND={c:'Vocabulaire / grammaire',f:'Conjugaison',l:'Compréhension orale',d:'Dictée',o:'Dialogue à reconstituer',b:'Phrase à construire',w:'Écriture'};
+const HINTCOST=10;
+const modelOf=it=>it.t==='c'||it.t==='l'?it.o[it.a]:it.t==='f'||it.t==='w'?it.a[0]:it.t==='d'?it.au:it.t==='b'?it.s:it.ls.map(l=>l[1]).join(' / ');
+
+/* ================= CHRONO ================= */
+let paused=false,last=Date.now(),tick=0;
+setInterval(()=>{const now=Date.now(),dt=Math.min(now-last,5000);last=now;
+ if(!paused&&!st.done&&document.visibilityState==='visible'&&st.view!=='map'){st.time+=dt;if(st.view!=='err'){const r=R(ROOMS[st.room].id);r.t=(r.t||0)+dt}}
+ document.getElementById('clock').textContent=fmt(st.done?st.doneTime:st.time);
+ if(++tick%20===0)save()},1000);
+
+/* ================= PLAN ================= */
+function drawMap(){
+ const m=document.getElementById('map');let h='';
+ h+=`<defs><pattern id="ex" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M10 4h26l6 6v26l-6 6H10l-6-6V10z" fill="#123274"/></pattern></defs>`;
+ h+=`<rect width="1000" height="430" fill="#0c2766"/><rect width="1000" height="430" fill="url(#ex)"/>`;
+ h+=`<path d="M0 430 L0 400 C200 410 330 400 470 370 S760 300 1000 190 L1000 430Z" fill="#0b4fa8"/><path d="M0 400 C200 410 330 400 470 370 S760 300 1000 190" stroke="#7fb4ff" stroke-width="3" fill="none" opacity=".6"/>`;
+ h+=`<text x="860" y="380" fill="#9cc4ff" font-family="Archivo" font-size="22" opacity=".8">Mar Mediterráneo</text>`;
+ const pts=ROOMS.map(r=>r.xy);
+ h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e5527f" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>`;
+ let curI=ROOMS.findIndex((r,i)=>unlocked(i)&&!R(r.id).open);
+ ROOMS.forEach((r,i)=>{const [x,y]=r.xy,ok=R(r.id).open,lk=!unlocked(i);
+  h+=`<g class="mk${lk?' lock':''}" data-room="${i}" tabindex="${lk?-1:0}" role="button" aria-label="Salle ${i+1} : ${esc(r.name)}${ok?', ouverte':lk?', verrouillée':''}">`;
+  if(i===curI)h+=`<circle class="pulse" cx="${x}" cy="${y}" r="26" fill="#f5c400"/>`;
+  h+=`<circle cx="${x}" cy="${y+4}" r="27" fill="#00000055"/><circle cx="${x}" cy="${y}" r="26" fill="${ok?'#f5c400':lk?'#46506e':'#fff'}" stroke="${ok?'#fff':'#a3123f'}" stroke-width="4"/>`;
+  h+=`<text x="${x}" y="${y+9}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="26" fill="${ok?'#121526':lk?'#c5cbe0':'#a3123f'}">${ok?'✓':i+1}</text></g>`});
+ m.innerHTML=h;
+}
+
+/* ================= VUES ================= */
+let cur=null; // item en cours {ri,ei,idx,state}
+function bar(){document.getElementById('pts').textContent=st.pts;
+ document.getElementById('where').textContent=st.view==='map'?'Le chrono tourne dès que tu entres dans une salle':st.view==='err'?'Carnet d’erreurs':`Salle ${st.room+1} · ${ROOMS[st.room].name}`}
+function render(){bar();drawMap();
+ if(st.view==='end'&&R(ROOMS[7].id).open)return endView();
+ if(st.view==='room'&&unlocked(st.room))return roomView();
+ if(st.view==='play'&&st.ep!=null&&unlocked(st.room))return playView();
+ if(st.view==='err')return errView();
+ st.view='map';mapView()}
+function go(v,extra){Object.assign(st,{view:v},extra||{});cur=null;save();render();window.scrollTo({top:document.querySelector('.hero').offsetHeight,behavior:'smooth'})}
+
+function mapView(){
+ const nOpen=ROOMS.filter(r=>R(r.id).open).length,nErr=Object.keys(st.errs).length;
+ app.innerHTML=`<h2 class="t">Le plan de l’enquête</h2>
+ <div class="box story"><p style="margin:0">Tu es détective, et tu ne parles qu’espagnol avec les témoins. Chaque salle cache <b>trois épreuves</b>. Chaque épreuve réussie te donne <b>un chiffre en espagnol</b> : avec les trois, tu ouvres le cadenas et tu passes au lieu suivant. Une réponse fausse revient plus tard dans l’épreuve, jusqu’à ce que tu la réussisses, et elle part dans ton carnet d’erreurs.</p>
+ <p class="note" style="margin:8px 0 0">Points : +10 si juste du premier coup, +4 si juste après une erreur. Un indice coûte ${HINTCOST} points, un mauvais code 5 points. Le chrono ne tourne que dans les salles, et s’arrête quand l’onglet est caché ou en pause. Compte environ 15 à 25 minutes par salle. Histoire inventée, page non officielle, sans lien avec le club.</p></div>
+ <div class="grid">${ROOMS.map((r,i)=>{const x=R(r.id),lk=!unlocked(i),nd=r.eps.filter((e,k)=>E(i,k).done).length;
+  return `<button class="rc${lk?' lock':''}${x.open?' done':''}" style="--c:${r.c}" data-room="${i}" ${lk?'aria-disabled="true"':''}><span class="n">Salle ${i+1}</span><h3>${esc(r.name)}</h3>
+  <span class="stt">${x.open?'Cadenas ouvert ✓ · '+fmt(x.t||0):lk?'🔒 Verrouillée':nd+' / 3 épreuves'}</span></button>`}).join('')}</div>
+ <p class="note" style="margin-top:14px">${nOpen} salle(s) sur 8 · ${st.firstOk} réponses justes du premier coup · ${nErr} erreur(s) à revoir dans le carnet.</p>
+ ${st.done?`<p><button class="btn yel" id="toEnd">Revoir le dénouement</button></p>`:''}
+ <div class="sync"></div>
+ <details class="box"><summary>Sauvegarde de secours</summary>
+ <p class="note">Ta partie est enregistrée toute seule. Ici, tu peux copier une sauvegarde texte, ou en coller une pour la restaurer.</p>
+ <div class="row"><button class="ghost" id="cp">Copier ma sauvegarde</button><button class="ghost" id="imp">Restaurer depuis le texte collé</button><button class="ghost" id="rst">Recommencer à zéro</button></div>
+ <textarea class="txt" id="bk" placeholder="Colle ici une sauvegarde"></textarea><p class="note" id="bkm"></p></details>`;
+ paintSync();
+ const te=document.getElementById('toEnd');if(te)te.onclick=()=>go('end');
+ document.getElementById('cp').onclick=async()=>{const t=JSON.stringify(st);const m=document.getElementById('bkm');try{await navigator.clipboard.writeText(t);m.textContent='Sauvegarde copiée ✓'}catch(e){document.getElementById('bk').value=t;m.textContent='Copie automatique refusée : sélectionne le texte ci-dessus et copie-le.'}};
+ document.getElementById('imp').onclick=()=>{const m=document.getElementById('bkm');try{const s=JSON.parse(document.getElementById('bk').value);if(!s||s.v!==1)throw 0;st=Object.assign(blank(),s);save();render()}catch(e){m.textContent='Ce texte n’est pas une sauvegarde valide.'}};
+ let armed=false;document.getElementById('rst').onclick=e=>{if(!armed){armed=true;e.target.textContent='Sûr ? Clique encore pour tout effacer';return}st=blank();save();render()};
+}
+
+function roomView(){
+ const i=st.room,r=ROOMS[i],x=R(r.id),first=!Object.keys(x.eps).length;
+ const digs=r.eps.map((e,k)=>E(i,k).done);
+ app.innerHTML=`<p class="note" style="margin:0">Salle ${i+1} sur 8</p><h2 class="t">${esc(r.name)}</h2>
+ <div class="box story">${r.story}</div>
+ <details class="box tip"${first?' open':''}><summary>Le rappel du détective</summary>${r.rappel}</details>
+ <div class="eps">${r.eps.map((e,k)=>{const s=E(i,k);const left=s.q?s.q.length:e.items.length;
+  return `<div class="ep${s.done?' done':''}"><span class="note">Épreuve ${k+1} · ${e.items.length} questions</span><h3>${esc(e.name)}</h3>
+  ${s.done?`<div class="digit">Chiffre ${k+1} : ${r.audioDigits&&!x.open&&!(x.rev||{})[k]?`<button class="say sm" data-dig="${k}" aria-label="Écouter le chiffre">▶</button><span class="note">écoute-le</span>`:`« ${esc(e.digit)} »`}</div>`
+  :`<span class="note">${s.q?left+' question(s) restante(s)':'À faire'}</span>`}
+  <button class="btn ${s.done?'blue':''}" data-ep="${k}">${s.done?'Rejouer pour t’entraîner':s.q?'Continuer':'Commencer'}</button></div>`}).join('')}</div>
+ ${x.open?`<div class="lockp"><h3>Cadenas ouvert : ${r.code.split('').join(' ')}</h3><p style="margin:0">${r.next}</p>
+  <div class="row">${i<7?`<button class="btn yel" id="nx">Aller à la salle ${i+2}</button>`:`<button class="btn yel" id="nx">Voir le dénouement</button>`}<button class="ghost" id="bk2">Retour au plan</button></div></div>`
+ :`<div class="lockp"><h3>Le cadenas</h3>
+  <p style="margin:0">${digs.every(Boolean)?'Tu as tes trois chiffres en espagnol. Écris-les en chiffres, dans l’ordre des épreuves.':'Réussis les trois épreuves pour obtenir les trois chiffres du code.'}${r.audioDigits?' Dans cette salle, les chiffres se donnent à l’oral.':''}</p>
+  <div class="dials">${[0,1,2].map(k=>`<input inputmode="numeric" maxlength="1" aria-label="Chiffre ${k+1}" id="d${k}">`).join('')}</div>
+  <div class="row"><button class="btn yel" id="try">Ouvrir</button><button class="ghost" id="lh">Indice : traduire un chiffre (${HINTCOST} pts)</button></div><p id="lm" style="margin:0"></p></div>`}`;
+ app.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ep,s=E(i,k);if(s.done)s.q=null;go('play',{ep:k})});
+ app.querySelectorAll('[data-dig]').forEach(b=>b.onclick=()=>say('El número es '+r.eps[+b.dataset.dig].digit+'.'));
+ if(x.open){document.getElementById('nx').onclick=()=>i<7?go('room',{room:i+1}):go('end');document.getElementById('bk2').onclick=()=>go('map');return}
+ const ins=[0,1,2].map(k=>document.getElementById('d'+k));
+ ins.forEach((el,k)=>el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&k<2)ins[k+1].focus()});
+ const lm=document.getElementById('lm');
+ document.getElementById('try').onclick=()=>{const v=ins.map(e=>e.value).join('');
+  if(v.length<3){lm.textContent='Il faut trois chiffres.';return}
+  if(!digs.every(Boolean)){lm.textContent='Il te manque encore des épreuves : le cadenas ne s’ouvre qu’avec les trois chiffres gagnés.';return}
+  if(v===r.code){x.open=true;save();render();return}
+  st.pts=Math.max(0,st.pts-5);x.wrong=(x.wrong||0)+1;save();bar();lm.innerHTML='<span style="color:#ffb3c7">Ce n’est pas le bon code (−5 pts). Réécoute ou relis les chiffres : cuatro = 4, siete = 7, cero = 0…</span>'};
+ document.getElementById('lh').onclick=()=>{const k=digs.findIndex((d,j)=>d&&!(x.rev||{})[j]);
+  if(k<0){lm.textContent=digs.some(Boolean)?'Les chiffres gagnés sont déjà traduits.':'Gagne d’abord un chiffre en réussissant une épreuve.';return}
+  if(st.pts<HINTCOST){lm.textContent='Pas assez de points pour cet indice.';return}
+  st.pts-=HINTCOST;st.hints++;x.rev=x.rev||{};x.rev[k]=1;save();bar();
+  lm.textContent=`Indice : le chiffre ${k+1} est « ${r.eps[k].digit} » = ${['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'].indexOf(r.eps[k].digit)}.`};
+}
+
+/* ----- une épreuve, une question à la fois ----- */
+function itemsOf(){if(st.view==='err')return null;return ROOMS[st.room].eps[st.ep].items}
+function playView(){
+ const i=st.room,k=st.ep,ep=ROOMS[i].eps[k],s=E(i,k);
+ if(!s.q){s.q=shuffle(ep.items.map((_,j)=>j));s.miss={};save()}
+ if(!s.q.length)return epDone();
+ if(!cur||cur.idx!==s.q[0])cur={idx:s.q[0],state:'ask',hint:0,pick:[]};
+ const it=ep.items[cur.idx],total=ep.items.length,doneN=total-new Set(s.q).size;
+ app.innerHTML=`<div class="play"><p class="note" style="margin:0">Salle ${i+1} · ${esc(ROOMS[i].name)} · Épreuve ${k+1}</p><h2 class="t">${esc(ep.name)}</h2>
+ <div class="prog">${ep.items.map((_,j)=>`<i class="${s.q.includes(j)?'':'on'}"></i>`).join('')}</div>
+ <p class="note" style="margin:-8px 0 10px">${doneN} / ${total} réussies${s.q.length>new Set(s.q).size||Object.keys(s.miss||{}).length?' · les erreurs reviennent à la fin':''}</p>
+ <div id="itm"></div>
+ <div class="row" style="margin-top:16px"><button class="ghost" id="back">Retour à la salle</button></div></div>`;
+ document.getElementById('back').onclick=()=>go('room');
+ drawItem(it,document.getElementById('itm'),(ok,info)=>{
+  const key=ROOMS[i].id+'|'+k+'|'+cur.idx;
+  if(ok){s.q.shift();if(!s.done){if(!s.miss[cur.idx]){st.pts+=10;st.firstOk++}else st.pts+=4}}
+  else{s.miss[cur.idx]=1;s.q.push(s.q.shift());st.errs[key]={n:((st.errs[key]||{}).n||0)+1,ans:info||'',at:Date.now()}}
+  if(info&&info.accent)st.errs[key]=Object.assign(st.errs[key]||{n:0},{ans:info.ans,acc:1,at:Date.now()});
+  save();bar()},()=>{cur=null;playView()});
+}
+function epDone(){const i=st.room,k=st.ep,r=ROOMS[i],s=E(i,k);s.done=true;s.q=null;save();bar();
+ app.innerHTML=`<div class="play"><h2 class="t">Épreuve réussie !</h2><div class="box story">
+ ${r.audioDigits?`<p>Le témoin te souffle le chiffre ${k+1} du code. Écoute bien, il ne te l’écrira pas.</p><div class="digit"><button class="say" id="dg" aria-label="Écouter le chiffre">▶</button> Chiffre ${k+1}</div>`
+ :`<p>Tu obtiens le chiffre ${k+1} du code, écrit en espagnol :</p><p class="big" style="margin:0">${esc(r.eps[k].digit)}</p>`}</div>
+ <div class="row"><button class="btn" id="bk">Retour à la salle</button></div></div>`;
+ const dg=document.getElementById('dg');if(dg)dg.onclick=()=>say('El número es '+r.eps[k].digit+'.');
+ document.getElementById('bk').onclick=()=>go('room');
+}
+
+/* ----- dessin d'un exercice (sert aussi au carnet) ----- */
+function drawItem(it,el,report,next){
+ const c=cur;let h=`<div class="item" id="card"><div class="kind">${KIND[it.t]}</div>`;
+ const hintBtn=`<button class="ghost" id="hint">Indice (−${HINTCOST} pts)</button>`;
+ if(it.t==='l'||it.t==='d')h+=`<div class="row" style="margin-bottom:12px"><button class="say" id="pl" aria-label="Écouter">▶</button><button class="ghost" id="slow">Écouter lentement</button><span class="note">Réécoute autant que tu veux, c’est gratuit.</span></div>`;
+ if(it.t==='c'||it.t==='l'){h+=`<div class="q">${esc(it.q)}</div><div class="opts">${it.o.map((o,j)=>`<button class="opt" data-o="${j}">${esc(o)}</button>`).join('')}</div>`}
+ if(it.t==='f'||it.t==='w'||it.t==='d'){h+=`<div class="q">${it.t==='d'?'Écris exactement ce que tu entends.':esc(it.q)}</div><form id="fm" class="row"><input class="txt" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es" style="flex:1 1 240px"><button class="btn blue">Valider</button></form>
+  <div class="row" style="margin-top:8px">${'áéíóúñ¿¡'.split('').map(ch=>`<button class="chip" data-ch="${ch}" style="min-width:42px">${ch}</button>`).join('')}</div>`}
+ if(it.t==='b'){c.pool=c.pool||shuffle(it.s.split(' ').concat(it.dis).map((w,j)=>({w,j})));h+=`<div class="q">${esc(it.q)}</div><div class="slot" id="slot"></div><div class="row" id="pool"></div><div class="row" style="margin-top:10px"><button class="btn blue" id="ok">Valider</button></div>`}
+ if(it.t==='o'){c.pool=c.pool||shuffle(it.ls.map((l,j)=>j));h+=`<div class="q">${esc(it.q)}</div><p class="note" style="margin-top:-6px">Clique les répliques dans l’ordre. Reclique une réplique placée pour la retirer.</p><div class="oslot" id="slot"></div><div class="lines" id="pool"></div><div class="row" style="margin-top:10px"><button class="btn blue" id="ok">Valider</button><button class="ghost" id="hear">Écouter le dialogue (après validation)</button></div>`}
+ h+=`<div id="hb"></div><div class="row" style="margin-top:12px" id="hr">${hintBtn}</div><div id="fb"></div></div>`;
+ el.innerHTML=h;
+ const $=id=>el.querySelector('#'+id);
+ const au=it.au;if(au){$('pl').onclick=()=>say(au);$('slow').onclick=()=>say(au,true)}
+ const inp=$('in');if(inp){el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const p=inp.selectionStart??inp.value.length;inp.value=inp.value.slice(0,p)+b.dataset.ch+inp.value.slice(inp.selectionEnd??p);inp.focus();inp.setSelectionRange(p+1,p+1)});setTimeout(()=>inp.focus(),50)}
+ let answered=false;
+ function finish(ok,yourHtml,extra,info){answered=true;el.querySelectorAll('button.opt,.chip,#ok,#hint,.ln').forEach(b=>b.disabled=true);if(inp)inp.disabled=true;
+  $('card').classList.add(ok?'ok':'ko');
+  const tr=it.au?`<p style="margin:6px 0 0">Transcription : <b lang="es">${esc(it.au)}</b> <button class="say sm" id="tr" aria-label="Réécouter">▶</button></p>`:'';
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><div class="h">${ok?'¡Correcto!':'Pas encore…'}</div>
+  ${yourHtml?`<p style="margin:0">Ta réponse : ${yourHtml}</p>`:''}${ok?'':`<p style="margin:4px 0 0">Bonne réponse : <span class="good" lang="es">${esc(modelOf(it))}</span></p>`}
+  ${extra||''}<p style="margin:6px 0 0">${it.x}</p>${tr}${ok?'':'<p class="note" style="margin:6px 0 0">Cette question reviendra plus loin, et elle est notée dans ton carnet.</p>'}</div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="nxt">Suivant</button></div>`;
+  const t=$('tr');if(t)t.onclick=()=>say(it.au);
+  if(it.t==='o'){$('hear').onclick=()=>it.ls.forEach(l=>say(l[1]))}
+  report(ok,info);$('nxt').onclick=next;setTimeout(()=>$('nxt').focus(),60)}
+ if(it.t==='o')$('hear').onclick=()=>{$('hb').innerHTML='<p class="note">Le dialogue s’écoute une fois ta réponse validée.</p>'};
+ // QCM / écoute
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o,ok=j===it.a;b.classList.add(ok?'good':'bad');el.querySelector(`[data-o="${it.a}"]`).classList.add('good');finish(ok,`<span class="${ok?'good':'bad'}">${esc(it.o[j])}</span>`,'',ok?null:it.o[j])});
+ // saisie
+ const fm=$('fm');if(fm)fm.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;const models=it.t==='d'?[it.au]:it.a;const j=judge(v,models);
+  const extra=j===1?`<p class="bad" style="margin:4px 0 0">Juste, mais attention aux accents : <span lang="es">${esc(models[0])}</span>. C’est noté dans ton carnet.</p>`:(j===0&&it.t==='w'&&models.length>1?`<p class="note" style="margin:4px 0 0">Autres formulations acceptées : ${models.slice(1).map(esc).join(' · ')}</p>`:'');
+  finish(j>0,`<span class="${j?'good':'bad'}" lang="es">${esc(v)}</span>`,extra,j===1?{accent:1,ans:v}:j?null:v);
+  if(j===0&&it.t==='w'){const r=document.createElement('p');r.className='note';r.innerHTML='Tu penses avoir écrit une autre phrase correcte ? <button class="ghost" id="ovr">Ma phrase est une variante juste</button>';$('fb').firstChild.appendChild(r);
+   $('ovr').onclick=()=>{r.innerHTML='D’accord : la question reste à refaire (pour fixer la phrase modèle), et ta variante est gardée dans le carnet. Montre-la à ton prof ou à Claude pour vérifier.';}}};
+ // phrase à construire
+ if(it.t==='b'){const draw=()=>{$('slot').innerHTML=c.pick.map((p,j)=>`<button class="chip" data-u="${j}" lang="es">${esc(c.pool[p].w)}</button>`).join('');
+   $('pool').innerHTML=c.pool.map((p,j)=>c.pick.includes(j)?'':`<button class="chip" data-p="${j}" lang="es">${esc(p.w)}</button>`).join('');
+   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(answered)return;c.pick.push(+b.dataset.p);draw()});
+   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{if(answered||+b.dataset.u<(c.lockN||0))return;c.pick.splice(+b.dataset.u,1);draw()})};draw();
+  $('ok').onclick=()=>{const v=c.pick.map(p=>c.pool[p].w).join(' ');if(!c.pick.length)return;const ok=v===it.s;finish(ok,`<span class="${ok?'good':'bad'}" lang="es">${esc(v)}</span>`,'',ok?null:v)}}
+ // dialogue
+ if(it.t==='o'){const draw=()=>{$('slot').innerHTML=c.pick.map((p,j)=>`<button class="ln" data-u="${j}"><b>${esc(it.ls[p][0])} :</b> <span lang="es">${esc(it.ls[p][1])}</span></button>`).join('');
+   $('pool').innerHTML=c.pool.map(p=>c.pick.includes(p)?'':`<button class="ln" data-p="${p}"><b>${esc(it.ls[p][0])} :</b> <span lang="es">${esc(it.ls[p][1])}</span></button>`).join('');
+   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(answered)return;c.pick.push(+b.dataset.p);draw()});
+   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{if(answered||+b.dataset.u<(c.lockN||0))return;c.pick.splice(+b.dataset.u,1);draw()})};draw();
+  $('ok').onclick=()=>{if(c.pick.length<it.ls.length){$('hb').innerHTML='<p class="note">Place toutes les répliques avant de valider.</p>';return}
+   const ok=c.pick.every((p,j)=>it.ls[p][1]===it.ls[j][1]);
+   finish(ok,'',ok?'':`<ol style="margin:6px 0 0;padding-left:22px">${it.ls.map(l=>`<li><b>${esc(l[0])} :</b> <span lang="es">${esc(l[1])}</span></li>`).join('')}</ol>`,ok?null:'ordre des répliques')}}
+ // indices payants
+ $('hint').onclick=()=>{if(answered)return;if(st.pts<HINTCOST){$('hb').innerHTML='<p class="note">Pas assez de points pour un indice. Relis le rappel du détective dans la salle, c’est gratuit.</p>';return}
+  if(c.hint){return}c.hint=1;st.pts-=HINTCOST;st.hints++;save();bar();let t='';
+  if(it.t==='c'||it.t==='l'){const wrong=shuffle(it.o.map((_,j)=>j).filter(j=>j!==it.a)).slice(0,2);wrong.forEach(j=>{const b=el.querySelector(`[data-o="${j}"]`);b.disabled=true;b.classList.add('gone')});t='Deux mauvaises réponses ont été retirées.'}
+  if(it.t==='f'){const a=it.a[0];t=`Ça commence par « <b lang="es">${esc(a.slice(0,Math.ceil(a.length/2)))}</b>… » (${a.length} lettres).`}
+  if(it.t==='w'||it.t==='d'){const m=(it.t==='d'?it.au:it.a[0]).split(' ');t=`Début : « <b lang="es">${esc(m.slice(0,3).join(' '))}</b>… » (${m.length} mots en tout).`}
+  if(it.t==='b'){const words=it.s.split(' ');c.pick=[];words.slice(0,2).forEach(w=>{const j=c.pool.findIndex((p,jj)=>p.w===w&&!c.pick.includes(jj));c.pick.push(j)});c.lockN=2;t='Les deux premiers mots sont placés.';drawItemRefresh()}
+  if(it.t==='o'){c.pick=[0,1];c.lockN=2;t='Les deux premières répliques sont placées.';drawItemRefresh()}
+  $('hb').innerHTML=`<div class="hintb">${t}</div>`;$('hint').disabled=true};
+ function drawItemRefresh(){drawItem(it,el,report,next)}
+ if(c.hint){$('hint').disabled=true}
+}
+
+/* ----- carnet d'erreurs ----- */
+function findItem(key){const [rid,e,j]=key.split('|');const ri=ROOMS.findIndex(r=>r.id===rid);if(ri<0)return null;const it=ROOMS[ri].eps[+e]&&ROOMS[ri].eps[+e].items[+j];return it?{ri,it}:null}
+let rev=null;
+function errView(){
+ const keys=Object.keys(st.errs).filter(findItem).sort((a,b)=>st.errs[b].n-st.errs[a].n);
+ if(rev&&rev.list.length){return revView()}
+ rev=null;
+ app.innerHTML=`<h2 class="t">Carnet d’erreurs</h2>
+ <p>Chaque question ratée est notée ici avec la bonne réponse. Une question sort du carnet quand tu la réussis en mode révision. Erreurs déjà corrigées : <b>${st.fixed}</b>.</p>
+ ${keys.length?`<div class="row" style="margin-bottom:14px"><button class="btn" id="rv">Réviser mes ${keys.length} erreur(s)</button></div>
+ <div class="errs">${keys.map(k=>{const {ri,it}=findItem(k),e=st.errs[k];return `<div class="erow"><div><span class="note">Salle ${ri+1} · ${KIND[it.t]}${e.acc?' · accents':''}</span><br>${it.t==='l'||it.t==='d'?'<span lang="es">'+esc(it.au)+'</span>':esc(it.q)}<br>
+  ${e.ans&&typeof e.ans==='string'?`Tu as répondu : <span class="bad" lang="es">${esc(e.ans)}</span><br>`:''}Réponse : <span class="good" lang="es">${esc(modelOf(it))}</span></div><span class="note">×${e.n||1}</span></div>`}).join('')}</div>`
+ :`<div class="box"><p style="margin:0">Ton carnet est vide. Les erreurs que tu feras dans les épreuves apparaîtront ici.</p></div>`}
+ <p><button class="ghost" id="bm">Retour au plan</button></p>`;
+ document.getElementById('bm').onclick=()=>go('map');
+ const rv=document.getElementById('rv');if(rv)rv.onclick=()=>{rev={list:shuffle(keys),ok:0};cur=null;revView()};
+}
+function revView(){
+ const key=rev.list[0],{ri,it}=findItem(key);
+ if(!cur||cur.key!==key)cur={key,idx:-1,state:'ask',hint:0,pick:[]};
+ app.innerHTML=`<div class="play"><p class="note" style="margin:0">Révision du carnet · ${rev.list.length} restante(s) · ${rev.ok} réussie(s)</p><h2 class="t">Salle ${ri+1} · ${esc(ROOMS[ri].name)}</h2><div id="itm"></div>
+ <div class="row" style="margin-top:16px"><button class="ghost" id="stop">Arrêter la révision</button></div></div>`;
+ document.getElementById('stop').onclick=()=>{rev=null;cur=null;errView()};
+ drawItem(it,document.getElementById('itm'),(ok,info)=>{
+  if(ok&&!(info&&info.accent)){delete st.errs[key];st.fixed++;rev.ok++;rev.list.shift()}
+  else{if(st.errs[key])st.errs[key].n++;rev.list.push(rev.list.shift())}
+  save();bar()},()=>{cur=null;if(!rev.list.length){rev=null;app.innerHTML=`<div class="play"><h2 class="t">Carnet révisé !</h2><p>${'Tu as corrigé toutes les erreurs de cette série.'}</p><button class="btn" id="bm">Retour au carnet</button></div>`;document.getElementById('bm').onclick=()=>errView();return}revView()});
+}
+
+function endView(){
+ if(!st.done){st.done=true;st.doneTime=st.time;save()}
+ const t=st.doneTime,stars=t<2*3600e3?'Détective éclair':t<3*3600e3?'Détective confirmé':'Détective tenace';
+ app.innerHTML=`<h2 class="t">¡Misión cumplida!</h2>
+ <div class="box story"><p>La coupe n’a jamais quitté le stade très longtemps : Andreu, l’intendant de l’équipe, l’avait cachée dans le vestiaire pour motiver les joueurs. La casquette rouge, c’était lui. Grâce à toi, le trophée retourne au musée après le match… et tu as une place en tribune ce soir.</p></div>
+ <div class="grid">
+  <div class="box"><span class="note">Temps d’enquête</span><div class="big">${fmt(t)}</div></div>
+  <div class="box"><span class="note">Points</span><div class="big">${st.pts}</div></div>
+  <div class="box"><span class="note">Justes du premier coup</span><div class="big">${st.firstOk}</div></div>
+ </div>
+ <p>Ton grade : <b>${stars}</b>. Indices achetés : ${st.hints}. Erreurs encore dans le carnet : ${Object.keys(st.errs).length}.</p>
+ <div class="row"><button class="btn" id="ce">Réviser mon carnet d’erreurs</button><button class="ghost" id="bm">Retour au plan</button></div>
+ <div class="sync"></div>`;paintSync();
+ document.getElementById('ce').onclick=()=>go('err');document.getElementById('bm').onclick=()=>go('map');
+}
+
+/* ================= ÉVÉNEMENTS ================= */
+document.getElementById('map').addEventListener('click',e=>{const g=e.target.closest('[data-room]');if(!g)return;const i=+g.dataset.room;if(unlocked(i))go('room',{room:i})});
+document.getElementById('map').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-room]');if(!g)return;e.preventDefault();const i=+g.dataset.room;if(unlocked(i))go('room',{room:i})});
+app.addEventListener('click',e=>{const b=e.target.closest('.rc[data-room]');if(!b)return;const i=+b.dataset.room;if(unlocked(i))go('room',{room:i})});
+document.getElementById('bMap').onclick=()=>{rev=null;go('map')};
+document.getElementById('bErr').onclick=()=>{rev=null;go('err')};
+const pz=document.getElementById('pause');
+document.getElementById('bPause').onclick=()=>{paused=true;pz.hidden=false;try{speechSynthesis.cancel()}catch(e){}save();document.getElementById('bResume').focus()};
+document.getElementById('bResume').onclick=()=>{paused=false;pz.hidden=true;last=Date.now()};
+document.addEventListener('visibilitychange',()=>{last=Date.now();if(document.visibilityState==='hidden')save()});
+
+render();
+initCloud();
+(async()=>{try{if(window.claude&&typeof claude.use==='function')tts=await claude.use('tts')}catch(e){tts=null}})();
+}
+</script>
+</body>
+</html>
